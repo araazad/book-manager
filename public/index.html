@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<!-- saved from url=(0255)file:///C:/Users/LENOVO/AppData/Local/Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/local-agent-mode-sessions/b7bead22-2748-4fc4-b319-10d0221c5c42/2356fd57-f6ef-4ae0-9aa1-806f24a0bea0/local_d47ffecf-661c-4605-b6e2-5f77ba51f8fb/outputs/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Manager — SCSJ4383</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; color: #333; }
+
+    header {
+      background: #2563eb; color: white;
+      padding: 18px 30px;
+    }
+    header h1 { font-size: 1.4rem; }
+    header p  { font-size: 0.82rem; opacity: 0.8; margin-top: 2px; }
+
+    .container { max-width: 1020px; margin: 28px auto; padding: 0 20px; }
+
+    .card {
+      background: white; border-radius: 10px;
+      padding: 22px; margin-bottom: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .card h2 {
+      font-size: 0.98rem; margin-bottom: 14px;
+      color: #1e40af; border-bottom: 2px solid #e0e7ff; padding-bottom: 8px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 8px;
+      border-radius: 20px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .b-rest   { background:#dcfce7; color:#15803d; }
+    .b-get    { background:#dbeafe; color:#1d4ed8; }
+    .b-post   { background:#fef9c3; color:#854d0e; }
+    .b-put    { background:#fce7f3; color:#9d174d; }
+    .b-delete { background:#fee2e2; color:#991b1b; }
+
+    .row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+    input {
+      flex:1; min-width:130px; padding:9px 12px;
+      border:1px solid #d1d5db; border-radius:6px; font-size:0.88rem;
+    }
+    input:focus { outline:2px solid #2563eb; border-color:transparent; }
+
+    button {
+      padding:9px 16px; border:none; border-radius:6px;
+      cursor:pointer; font-size:0.85rem; font-weight:600; transition:opacity .15s;
+    }
+    button:hover { opacity:.85; }
+    .btn-blue   { background:#2563eb; color:#fff; }
+    .btn-green  { background:#16a34a; color:#fff; }
+    .btn-red    { background:#dc2626; color:#fff; }
+    .btn-amber  { background:#d97706; color:#fff; }
+    .btn-sm     { padding:5px 11px; font-size:0.78rem; }
+
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    th {
+      background:#f1f5f9; text-align:left; padding:9px 12px;
+      font-size:0.75rem; color:#475569; text-transform:uppercase; letter-spacing:.05em;
+    }
+    td { padding:10px 12px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
+    tr:hover td { background:#f8fafc; }
+    .actions { display:flex; gap:6px; }
+
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,.45); z-index:100;
+      align-items:center; justify-content:center;
+    }
+    .modal-overlay.active { display:flex; }
+    .modal {
+      background:white; border-radius:12px; padding:26px;
+      width:400px; box-shadow:0 10px 40px rgba(0,0,0,.2);
+    }
+    .modal h3 { margin-bottom:14px; color:#1e40af; font-size:1rem; }
+    .modal input { width:100%; margin-bottom:10px; }
+    .modal-btns { display:flex; gap:10px; justify-content:flex-end; margin-top:6px; }
+
+    #response-box {
+      background:#0f172a; color:#4ade80;
+      font-family:monospace; font-size:0.8rem;
+      padding:14px; border-radius:8px;
+      max-height:190px; overflow-y:auto; white-space:pre-wrap;
+    }
+
+    .toast {
+      position:fixed; bottom:22px; right:22px;
+      background:#1e293b; color:white;
+      padding:11px 18px; border-radius:8px; font-size:0.88rem;
+      opacity:0; transition:opacity .3s; z-index:999;
+    }
+    .toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📚 Book Manager</h1>
+  <p>SCSJ4383 Software Construction — Assignment 2 &nbsp;|&nbsp; Framework: Express.js &nbsp;|&nbsp; REST API</p>
+</header>
+
+<div class="container">
+
+  <!-- ── Functionality 1 & 2: GET ──────────────────────────── -->
+  <div class="card">
+    <h2>
+      📋 Book List
+      <span class="badge b-get">GET /api/books</span>
+      <span class="badge b-rest">★ RESTful #1</span>
+    </h2>
+
+    <div class="row" style="margin-bottom:14px;">
+      <button class="btn-blue" onclick="loadBooks()">🔄 Load / Refresh All</button>
+      <input id="search-id" type="number" placeholder="Search by ID…" style="max-width:160px;">
+      <button class="btn-amber" onclick="getById()">
+        🔍 Get by ID &nbsp;<span class="badge b-get">GET /:id</span>
+      </button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Title</th><th>Author</th><th>Genre</th><th>Year</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="books-body">
+        <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:20px;">
+          Click "Load / Refresh All" to fetch books.
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Functionality 3: POST ─────────────────────────────── -->
+  <div class="card">
+    <h2>
+      ➕ Add New Book
+      <span class="badge b-post">POST /api/books</span>
+      <span class="badge b-rest">★ RESTful #2</span>
+    </h2>
+    <div class="row">
+      <input id="new-title" type="text" placeholder="Title">
+      <input id="new-author" type="text" placeholder="Author">
+      <input id="new-genre" type="text" placeholder="Genre">
+      <input id="new-year" type="number" placeholder="Year" style="max-width:110px;">
+    </div>
+    <button class="btn-green" onclick="addBook()">Add Book</button>
+  </div>
+
+  <!-- ── JSON Response Viewer ──────────────────────────────── -->
+  <div class="card">
+    <h2>🖥️ Live JSON API Response</h2>
+    <div id="response-box">// Responses from the REST API will appear here…</div>
+  </div>
+
+</div>
+
+<!-- ── Edit Modal (Functionality 4: PUT) ─────────────────────── -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>✏️ Update Book &nbsp;<span class="badge b-put">PUT /api/books/:id</span></h3>
+    <input type="hidden" id="edit-id">
+    <input id="edit-title" placeholder="Title">
+    <input id="edit-author" placeholder="Author">
+    <input id="edit-genre" placeholder="Genre">
+    <input id="edit-year" placeholder="Year" type="number">
+    <div class="modal-btns">
+      <button class="btn-amber" onclick="updateBook()">Update</button>
+      <button onclick="closeModal()" style="background:#e2e8f0;color:#333;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const BASE = '/api/books';
+
+  function toast(msg, color = '#1e293b') {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.style.background = color;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+
+  function showJSON(data) {
+    document.getElementById('response-box').textContent = JSON.stringify(data, null, 2);
+  }
+
+  // ── F1: GET ALL ────────────────────────────────────────────
+  async function loadBooks() {
+    const res  = await fetch(BASE);
+    const data = await res.json();
+    showJSON(data);
+    const tbody = document.getElementById('books-body');
+    if (!data.data.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:16px;">No books found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.data.map(b => `
+      <tr>
+        <td><strong>${b.id}</strong></td>
+        <td>${b.title}</td>
+        <td>${b.author}</td>
+        <td>${b.genre}</td>
+        <td>${b.year}</td>
+        <td class="actions">
+          <button class="btn-amber btn-sm" onclick="openEdit(${b.id})">✏️ Edit</button>
+          <button class="btn-red    btn-sm" onclick="deleteBook(${b.id})">🗑️ Delete</button>
+        </td>
+      </tr>`).join('');
+  }
+
+  // ── F2: GET ONE ────────────────────────────────────────────
+  async function getById() {
+    const id = document.getElementById('search-id').value;
+    if (!id) { toast('Enter an ID first', '#dc2626'); return; }
+    const res  = await fetch(`${BASE}/${id}`);
+    const data = await res.json();
+    showJSON(data);
+    if (!data.success) { toast(data.message, '#dc2626'); return; }
+    toast(`Found: ${data.data.title}`);
+  }
+
+  // ── F3: POST ───────────────────────────────────────────────
+  async function addBook() {
+    const body = {
+      title  : document.getElementById('new-title').value,
+      author : document.getElementById('new-author').value,
+      genre  : document.getElementById('new-genre').value,
+      year   : document.getElementById('new-year').value,
+    };
+    const res  = await fetch(BASE, {
+      method  : 'POST',
+      headers : { 'Content-Type': 'application/json' },
+      body    : JSON.stringify(body),
+    });
+    const data = await res.json();
+    showJSON(data);
+    if (data.success) {
+      toast(`✅ "${data.data.title}" added!`, '#15803d');
+      ['new-title','new-author','new-genre','new-year'].forEach(id =>
+        document.getElementById(id).value = '');
+      loadBooks();
+    } else {
+      toast(data.message, '#dc2626');
+    }
+  }
+
+  // ── F4: PUT ────────────────────────────────────────────────
+  async function openEdit(id) {
+    const res  = await fetch(`${BASE}/${id}`);
+    const data = await res.json();
+    const b    = data.data;
+    document.getElementById('edit-id').value     = b.id;
+    document.getElementById('edit-title').value  = b.title;
+    document.getElementById('edit-author').value = b.author;
+    document.getElementById('edit-genre').value  = b.genre;
+    document.getElementById('edit-year').value   = b.year;
+    document.getElementById('edit-modal').classList.add('active');
+  }
+  function closeModal() {
+    document.getElementById('edit-modal').classList.remove('active');
+  }
+  async function updateBook() {
+    const id   = document.getElementById('edit-id').value;
+    const body = {
+      title  : document.getElementById('edit-title').value,
+      author : document.getElementById('edit-author').value,
+      genre  : document.getElementById('edit-genre').value,
+      year   : document.getElementById('edit-year').value,
+    };
+    const res  = await fetch(`${BASE}/${id}`, {
+      method  : 'PUT',
+      headers : { 'Content-Type': 'application/json' },
+      body    : JSON.stringify(body),
+    });
+    const data = await res.json();
+    showJSON(data);
+    closeModal();
+    toast('✅ Book updated!', '#15803d');
+    loadBooks();
+  }
+
+  // ── F5: DELETE ─────────────────────────────────────────────
+  async function deleteBook(id) {
+    if (!confirm(`Delete book #${id}?`)) return;
+    const res  = await fetch(`${BASE}/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    showJSON(data);
+    toast(`🗑️ ${data.message}`, '#7c3aed');
+    loadBooks();
+  }
+</script>
+
+
+</body></html>
